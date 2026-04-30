@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ImageModal } from '@/components/interactions/ImageModal';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,6 +14,7 @@ const projects = [
     description: 'A comprehensive attendance management system with real-time analytics and reporting.',
     tags: ['React', 'Node.js', 'PostgreSQL', 'Real-time'],
     image: 'https://images.unsplash.com/photo-1633356122544-f134324ef6db?w=500&h=300&fit=crop',
+    overlay: 'Smart Attendance System',
     link: '#',
   },
   {
@@ -21,6 +23,7 @@ const projects = [
     description: 'Interactive digital Quran application with translations, tafsir, and bookmarking features.',
     tags: ['Next.js', 'TypeScript', 'Tailwind', 'Audio'],
     image: 'https://images.unsplash.com/photo-1507842217343-583f20270319?w=500&h=300&fit=crop',
+    overlay: 'Digital Religious Content',
     link: '#',
   },
   {
@@ -29,6 +32,7 @@ const projects = [
     description: 'Modern point-of-sale system with inventory management and sales analytics.',
     tags: ['React', 'Firebase', 'Recharts', 'Real-time DB'],
     image: 'https://images.unsplash.com/photo-1590080876456-cd1d5f1f41b5?w=500&h=300&fit=crop',
+    overlay: 'Advanced POS Platform',
     link: '#',
   },
 ];
@@ -36,6 +40,7 @@ const projects = [
 export function Projects() {
   const sectionRef = useRef<HTMLSection>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const [selectedImage, setSelectedImage] = useState<{ src: string; alt: string } | null>(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -104,11 +109,18 @@ export function Projects() {
   }, []);
 
   return (
-    <section
-      ref={sectionRef}
-      id="projects"
-      className="relative min-h-screen py-24 px-4 sm:px-6 lg:px-8 bg-background overflow-hidden"
-    >
+    <>
+      <ImageModal
+        isOpen={!!selectedImage}
+        imageSrc={selectedImage?.src || ''}
+        imageAlt={selectedImage?.alt || ''}
+        onClose={() => setSelectedImage(null)}
+      />
+      <section
+        ref={sectionRef}
+        id="projects"
+        className="relative min-h-screen py-24 px-4 sm:px-6 lg:px-8 bg-background overflow-hidden"
+      >
       {/* Background elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/3 right-0 w-96 h-96 bg-accent opacity-5 rounded-full blur-3xl" />
@@ -136,13 +148,23 @@ export function Projects() {
               }}
             >
               {/* Project image */}
-              <div className="relative h-48 overflow-hidden bg-secondary">
+              <div
+                className="relative h-48 overflow-hidden bg-secondary cursor-pointer"
+                onClick={() => setSelectedImage({ src: project.image, alt: project.title })}
+              >
                 <img
                   src={project.image}
                   alt={project.title}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent opacity-60" />
+                
+                {/* Overlay text */}
+                <div className="absolute inset-0 flex items-end justify-start p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <span className="text-sm font-semibold text-primary bg-black/40 px-3 py-1 rounded-full backdrop-blur-sm">
+                    {project.overlay}
+                  </span>
+                </div>
               </div>
 
               {/* Project content */}
@@ -178,6 +200,7 @@ export function Projects() {
           ))}
         </div>
       </div>
-    </section>
+      </section>
+    </>
   );
 }
